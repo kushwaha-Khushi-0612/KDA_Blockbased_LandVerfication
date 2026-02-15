@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Validation - KDA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ledger.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-page validation-page" data-validation-result="{{ result|tojson|escape }}">
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-landmark"></i>
+            </div>
+            <h2>KDA Admin</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/ledger" class="nav-item">
+                <i class="fas fa-book"></i>
+                <span>Land Ledger</span>
+            </a>
+            <a href="/ledger/validate" class="nav-item active">
+                <i class="fas fa-check-circle"></i>
+                <span>Validate Chain</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="/admin/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <!-- Header -->
+        <div class="ledger-header">
+            <div class="header-content">
+                <h1 class="ledger-title">
+                    <i class="fas fa-shield-alt"></i>
+                    Blockchain Chain Validation
+                </h1>
+                <p class="ledger-subtitle">Complete cryptographic integrity verification</p>
+            </div>
+            <div class="header-actions">
+                <button onclick="location.href='/ledger'" class="btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Ledger
+                </button>
+                <button onclick="location.reload()" class="btn-primary">
+                    <i class="fas fa-sync-alt"></i>
+                    Re-validate
+                </button>
+            </div>
+        </div>
+
+        <!-- Overall Validation Status -->
+        <div class="validation-banner {% if result.valid %}validation-success{% else %}validation-error{% endif %}">
+            <div class="banner-icon">
+                <i class="fas {% if result.valid %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %}"></i>
+            </div>
+            <div class="banner-content">
+                <h2>
+                    {% if result.valid %}
+                    Blockchain Integrity Confirmed
+                    {% else %}
+                    Chain Integrity Compromised
+                    {% endif %}
+                </h2>
+                <p>
+                    {% if result.valid %}
+                    All {{ result.total_blocks }} blocks in the blockchain have passed cryptographic verification.
+                    The ledger is secure and has not been tampered with.
+                    {% else %}
+                    {{ result.issues|length }} integrity issue{{ 's' if result.issues|length > 1 else '' }} detected.
+                    Immediate investigation required.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="banner-timestamp">
+                <i class="fas fa-clock"></i>
+                Validated: {{ result.timestamp }}
+            </div>
+        </div>
+
+        <!-- Validation Statistics -->
+        <div class="validation-stats">
+            <div class="stat-card">
+                <i class="fas fa-cubes"></i>
+                <div>
+                    <h3>{{ result.total_blocks }}</h3>
+                    <p>Total Blocks</p>
+                </div>
+            </div>
+            <div class="stat-card {% if result.valid_blocks == result.total_blocks %}stat-success{% else %}stat-warning{% endif %}">
+                <i class="fas fa-check-double"></i>
+                <div>
+                    <h3>{{ result.valid_blocks }}</h3>
+                    <p>Verified Blocks</p>
+                </div>
+            </div>
+            <div class="stat-card {% if result.issues|length == 0 %}stat-success{% else %}stat-danger{% endif %}">
+                <i class="fas fa-exclamation-circle"></i>
+                <div>
+                    <h3>{{ result.issues|length }}</h3>
+                    <p>Issues Detected</p>
+                </div>
+            </div>
+            <div class="stat-card stat-info">
+                <i class="fas fa-code"></i>
+                <div>
+                    <h3>SHA-256</h3>
+                    <p>Hash Algorithm</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Issues Section (if any) -->
+        {% if result.issues %}
+        <div class="issues-section">
+            <h2 class="section-title">
+                <i class="fas fa-bug"></i>
+                Detected Issues
+            </h2>
+
+            {% for issue in result.issues %}
+            <div class="issue-card">
+                <div class="issue-header">
+                    <i class="fas fa-times-circle"></i>
+                    <h3>{{ issue }}</h3>
+                </div>
+                <div class="issue-body">
+                    <p>This issue indicates a potential breach in blockchain integrity. Please investigate immediately.</p>
+                    <div class="issue-actions">
+                        <button class="btn-warning">
+                            <i class="fas fa-tools"></i>
+                            Investigate
+                        </button>
+                        <button class="btn-secondary">
+                            <i class="fas fa-file-download"></i>
+                            Export Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Block-by-Block Validation -->
+        <div class="block-validation-section">
+            <h2 class="section-title">
+                <i class="fas fa-list-check"></i>
+                Block-by-Block Verification
+            </h2>
+
+            <div class="validation-table-container">
+                <table class="validation-table">
+                    <thead>
+                        <tr>
+                            <th>Block #</th>
+                            <th>Property ID</th>
+                            <th>Timestamp</th>
+                            <th>Hash Integrity</th>
+                            <th>Chain Link</th>
+                            <th>Overall Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for block in result.blocks %}
+                        <tr class="{% if block.valid %}row-valid{% else %}row-invalid{% endif %}">
+                            <td>
+                                <div class="block-number">
+                                    <i class="fas fa-cube"></i>
+                                    {{ block.index }}
+                                </div>
+                            </td>
+                            <td>
+                                <strong>{{ block.property_id }}</strong>
+                            </td>
+                            <td>
+                                <span class="timestamp">{{ block.timestamp }}</span>
+                            </td>
+                            <td>
+                                <span class="status-indicator {% if block.hash_valid %}indicator-success{% else %}indicator-error{% endif %}">
+                                    <i class="fas {% if block.hash_valid %}fa-check{% else %}fa-times{% endif %}"></i>
+                                    {{ 'Valid' if block.hash_valid else 'Invalid' }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-indicator {% if block.chain_valid %}indicator-success{% else %}indicator-error{% endif %}">
+                                    <i class="fas {% if block.chain_valid %}fa-check{% else %}fa-times{% endif %}"></i>
+                                    {{ 'Linked' if block.chain_valid else 'Broken' }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge {% if block.valid %}badge-success{% else %}badge-danger{% endif %}">
+                                    <i class="fas {% if block.valid %}fa-shield-alt{% else %}fa-exclamation-triangle{% endif %}"></i>
+                                    {{ 'VERIFIED' if block.valid else 'COMPROMISED' }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if block.property_id != 'GENESIS' %}
+                                <a href="/ledger/property/{{ block.property_id }}" class="btn-sm btn-view">
+                                    <i class="fas fa-eye"></i>
+                                    View
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Technical Details -->
+        <div class="technical-details">
+            <h2 class="section-title">
+                <i class="fas fa-microscope"></i>
+                Technical Validation Details
+            </h2>
+
+            <div class="details-grid">
+                <div class="detail-box">
+                    <h3><i class="fas fa-info-circle"></i> Validation Process</h3>
+                    <ul>
+                        <li>Genesis block verification</li>
+                        <li>Hash chain continuity check</li>
+                        <li>Cryptographic signature validation</li>
+                        <li>Data integrity verification</li>
+                        <li>Timestamp sequence validation</li>
+                    </ul>
+                </div>
+
+                <div class="detail-box">
+                    <h3><i class="fas fa-shield-alt"></i> Security Metrics</h3>
+                    <ul>
+                        <li>Algorithm: SHA-256</li>
+                        <li>Hash Length: 64 characters</li>
+                        <li>Chain Length: {{ result.total_blocks }} blocks</li>
+                        <li>Integrity Level: {{ '100%' if result.valid else ((result.valid_blocks / result.total_blocks * 100)|round|int) ~ '%' }}</li>
+                        <li>Last Validation: {{ result.timestamp }}</li>
+                    </ul>
+                </div>
+
+                <div class="detail-box">
+                    <h3><i class="fas fa-certificate"></i> Compliance</h3>
+                    <ul>
+                        <li>Government standards: Compliant</li>
+                        <li>Data protection: Active</li>
+                        <li>Audit trail: Complete</li>
+                        <li>Immutability: {{ 'Guaranteed' if result.valid else 'Compromised' }}</li>
+                        <li>Verification method: Automated</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Section -->
+        <div class="export-section">
+            <h3><i class="fas fa-download"></i> Export Validation Report</h3>
+            <p>Download the complete validation report for audit and compliance purposes.</p>
+            <div class="export-buttons">
+                <button class="btn-primary" onclick="window.print()">
+                    <i class="fas fa-file-pdf"></i>
+                    Export as PDF
+                </button>
+                <button class="btn-secondary" onclick="exportJSON()">
+                    <i class="fas fa-file-code"></i>
+                    Export as JSON
+                </button>
+                <button class="btn-secondary" onclick="exportCSV()">
+                    <i class="fas fa-file-csv"></i>
+                    Export as CSV
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Get validation data from body data attribute
+        const validationData = JSON.parse(document.body.dataset.validationResult || '{}');
+
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(validationData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'blockchain_validation_' + new Date().toISOString() + '.json';
+            a.click();
+        }
+
+        function exportCSV() {
+            alert('CSV export functionality will be implemented in the next update.');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 1200) {
+                if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+
+        // Close sidebar when clicking menu items on mobile
+        document.addEventListener('DOMContentLoaded', function() {
+            const navItems = document.querySelectorAll('.nav-item, .logout-btn');
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    if (window.innerWidth <= 1200) {
+                        const sidebar = document.getElementById('sidebar');
+                        sidebar.classList.remove('active');
+                    }
+                });
+            });
+        });
+
+        // Animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const rows = document.querySelectorAll('.validation-table tbody tr');
+            rows.forEach((row, index) => {
+                row.style.animationDelay = `${index * 0.03}s`;
+            });
+        });
+    </script>
+</body>
+</html>

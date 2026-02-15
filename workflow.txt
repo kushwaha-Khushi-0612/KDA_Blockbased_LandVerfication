@@ -1,0 +1,386 @@
+📌 MASTER COPILOT PROMPT
+Kanpur Land Transparency & Verification System (DEMO VERSION – JSON Based)
+🎯 OBJECTIVE
+
+Build a complete demo-grade Land Verification System using:
+
+Flask (Python)
+
+JSON-based database (file storage)
+
+Custom Python Private Blockchain
+
+PDF Report Generation (ReportLab)
+
+Government-style clean UI
+
+Full end-to-end workflow
+
+This is a demonstration system, but architected like a real government platform.
+
+1️⃣ TECH STACK
+
+Backend: Flask
+Storage: JSON files
+Blockchain: Python class-based private chain
+Hashing: SHA-256
+PDF: ReportLab
+Authentication: Simple session-based login (Admin)
+Frontend: Clean Government-style HTML/CSS
+
+No Node.js.
+No neon.
+No modern startup theme.
+
+2️⃣ PROJECT STRUCTURE
+
+Create project structure:
+
+land_system/
+│
+├── app.py
+├── blockchain.py
+├── utils.py
+├── reports/
+├── data/
+│   ├── properties.json
+│   ├── ownership_history.json
+│   ├── blockchain.json
+│   ├── audit_logs.json
+│
+├── templates/
+│   ├── index.html
+│   ├── property.html
+│   ├── admin.html
+│
+├── static/
+│   ├── css/style.css
+│
+
+3️⃣ JSON DATABASE STRUCTURE
+properties.json
+
+Each property must contain:
+
+{
+  "id": "P001",
+  "property_type": "Residential",
+  "gata_number": "112",
+  "khasra_number": "78",
+  "khata_number": "12",
+  "khatauni_number": "33",
+  "owner_name": "Ramesh Verma",
+  "area_sq_m": 120,
+  "land_use_type": "Residential",
+  "registry_id": "REG2023-001",
+  "approval_status": "Approved",
+  "construction_status": "Completed",
+  "dispute_flag": false,
+  "latitude": 26.4499,
+  "longitude": 80.3319
+}
+
+ownership_history.json
+
+Track chain of owners.
+
+blockchain.json
+
+Each block:
+
+{
+  "index": 1,
+  "property_id": "P001",
+  "previous_hash": "0",
+  "current_hash": "abc123...",
+  "timestamp": "2026-02-15"
+}
+
+audit_logs.json
+{
+  "officer_id": "ADM01",
+  "action": "Verified Property",
+  "property_id": "P001",
+  "timestamp": "2026-02-15 10:22"
+}
+
+4️⃣ SAMPLE DATASET (20 MIXED PROPERTIES)
+
+Create 20 entries including:
+
+Residential Plot – Gata 112
+
+Agricultural Land – Khasra 87
+
+Industrial Land – Khata 19
+
+Commercial Shop – Gata 203
+
+Residential Built House – Khasra 78
+
+Factory Shed – Khata 51
+
+Vacant Residential Plot – Gata 314
+
+Farm Land – Khasra 142
+
+Small Manufacturing Unit – Khata 77
+
+Duplex House – Gata 201
+
+Apartment Land – Khatauni 33
+
+Government Allotted Plot – Gata 55
+
+Disputed Plot – Khasra 190
+
+Approved Commercial Plot – Khata 12
+
+Illegal Construction Flag – Gata 99
+
+Warehouse – Khata 45
+
+Commercial Complex – Khasra 160
+
+Farmhouse – Khatauni 88
+
+Mixed Use Plot – Gata 402
+
+Industrial Vacant Zone – Khata 68
+
+Each must include:
+
+Unique registry ID
+
+Coordinates
+
+Approval status
+
+Dispute flag (some true)
+
+5️⃣ END-TO-END WORKFLOW
+STEP 1 – Citizen Input
+
+User enters:
+
+Gata Sankhya
+OR
+
+Khasra Number
+OR
+
+Khata Number
+OR
+
+Khatauni Number
+
+POST → /verify
+
+STEP 2 – Flask Validation
+
+Clean input
+
+Search properties.json
+
+Return matched property
+
+STEP 3 – Hash Generation
+
+Generate SHA256 hash of property object.
+
+STEP 4 – Blockchain Validation
+
+Fetch last block for property
+
+Compare stored hash
+
+Validate previous hash chain
+
+If mismatch → Integrity Alert
+
+STEP 5 – Verification Status
+
+Return:
+
+VERIFIED (Green)
+
+PENDING (Amber)
+
+DISPUTED (Red)
+
+TAMPER ALERT (Critical)
+
+STEP 6 – PDF Generation
+
+Generate structured government-style PDF including:
+
+Property Details
+
+Gata/Khasra/Khata Numbers
+
+Ownership History
+
+Construction Status
+
+Dispute Status
+
+Blockchain Transaction ID
+
+QR Code
+
+Verification Timestamp
+
+Save in /reports/
+
+6️⃣ ADMIN PANEL FEATURES
+
+Route: /admin
+
+Admin can:
+
+Add Property
+
+Edit Property
+
+Transfer Ownership
+
+Flag Dispute
+
+Trigger Blockchain Entry
+
+Run Integrity Scan
+
+Each action:
+→ Creates audit log entry
+→ Appends blockchain block if data changed
+
+No property edit allowed without new blockchain block.
+
+7️⃣ BLOCKCHAIN MODULE (blockchain.py)
+
+Must implement:
+
+create_genesis_block()
+
+calculate_hash()
+
+add_block(property_id, property_hash)
+
+validate_chain()
+
+Append-only structure.
+
+8️⃣ UI DESIGN SPECIFICATION
+
+Theme: Indian Government Standard
+
+Colors:
+
+Deep Maroon #7A1F1F
+
+Sand Beige #F4E9D8
+
+Olive Green #3E4A2F
+
+Charcoal #2E2E2E
+
+Cream #F9F7F1
+
+Design:
+
+Bold header
+
+Clean borders
+
+Structured containers
+
+Large centered search bar
+
+No gradients
+
+No neon
+
+No startup feel
+
+Minimal animations
+
+Serif heading font
+
+Formal tone
+
+Header must show:
+
+“Kanpur Land Transparency & Verification System”
+
+9️⃣ SECURITY PRINCIPLES (Demo Level)
+
+Admin login required
+
+Basic session protection
+
+Input sanitization
+
+Blockchain hash integrity check
+
+Daily chain validation route
+
+🔟 COMPLETE FLOW SUMMARY
+
+Citizen Input
+↓
+Flask Route
+↓
+JSON Search
+↓
+Hash Generation
+↓
+Blockchain Check
+↓
+Integrity Result
+↓
+PDF Creation
+↓
+Audit Log Entry
+↓
+Response Rendered
+
+1️⃣1️⃣ SYSTEM PRINCIPLES
+
+Append-only blockchain
+
+Immutable ownership history
+
+Transparent verification
+
+Officer accountability protection
+
+Citizen-first validation
+
+Demo-grade but scalable architecture
+
+🎯 FINAL OUTPUT EXPECTATION
+
+Generate:
+
+Full Flask app.py
+
+Blockchain module
+
+JSON sample files
+
+HTML templates
+
+CSS styling
+
+PDF generation logic
+
+All routes
+
+Sample data
+
+System must run with:
+
+python app.py
+
+
+and be fully functional for demo purposes.

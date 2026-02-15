@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Land Ledger Register - KDA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ledger.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-page ledger-page">
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-landmark"></i>
+            </div>
+            <h2>KDA Admin</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/ledger" class="nav-item active">
+                <i class="fas fa-book"></i>
+                <span>Land Ledger</span>
+            </a>
+            <a href="/ledger/validate" class="nav-item">
+                <i class="fas fa-check-circle"></i>
+                <span>Validate Chain</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="/admin/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <!-- Header -->
+        <div class="ledger-header">
+            <div class="header-content">
+                <h1 class="ledger-title">
+                    <i class="fas fa-book-open"></i>
+                    Digital Land Ledger Register
+                </h1>
+                <p class="ledger-subtitle">Complete Blockchain Integrity Chain</p>
+            </div>
+            <div class="header-actions">
+                <button onclick="location.href='/dashboard'" class="btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </button>
+                <button onclick="location.href='/ledger/validate'" class="btn-primary">
+                    <i class="fas fa-check-double"></i>
+                    Validate Chain
+                </button>
+            </div>
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="ledger-stats">
+            <div class="stat-box">
+                <i class="fas fa-cubes"></i>
+                <div>
+                    <h3>{{ stats.total_blocks }}</h3>
+                    <p>Total Ledger Entries</p>
+                </div>
+            </div>
+            <div class="stat-box">
+                <i class="fas fa-building"></i>
+                <div>
+                    <h3>{{ stats.unique_properties }}</h3>
+                    <p>Properties Recorded</p>
+                </div>
+            </div>
+            <div class="stat-box {% if validation.valid %}stat-success{% else %}stat-danger{% endif %}">
+                <i class="fas {% if validation.valid %}fa-shield-alt{% else %}fa-exclamation-triangle{% endif %}"></i>
+                <div>
+                    <h3>{{ 'VERIFIED' if validation.valid else 'CORRUPTED' }}</h3>
+                    <p>Chain Integrity Status</p>
+                </div>
+            </div>
+            <div class="stat-box">
+                <i class="fas fa-clock"></i>
+                <div>
+                    <h3>{{ stats.latest_timestamp or 'N/A' }}</h3>
+                    <p>Latest Entry</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="ledger-filters">
+            <h3><i class="fas fa-filter"></i> Filter Ledger Entries</h3>
+            <div class="filter-controls">
+                <input type="text" id="propertyIdFilter" placeholder="Search by Property ID..." oninput="filterLedger()">
+                <select id="actionTypeFilter" onchange="filterLedger()">
+                    <option value="">All Actions</option>
+                    <option value="CREATED">Property Created</option>
+                    <option value="UPDATED">Property Updated</option>
+                    <option value="OWNERSHIP_TRANSFERRED">Ownership Transfer</option>
+                    <option value="DISPUTE_FLAGGED">Dispute Flagged</option>
+                    <option value="DISPUTE_RESOLVED">Dispute Resolved</option>
+                </select>
+                <button onclick="clearFilters()" class="btn-secondary">
+                    <i class="fas fa-times"></i> Clear
+                </button>
+            </div>
+        </div>
+
+        <!-- Ledger Timeline -->
+        <div class="ledger-timeline">
+            <h2 class="section-title">
+                <i class="fas fa-stream"></i>
+                Complete Ledger Chain
+            </h2>
+
+            {% for block in blocks|reverse %}
+            <div class="ledger-entry" data-property-id="{{ block.property_id }}" data-action="{{ block.get('action', 'GENESIS') }}">
+                <div class="entry-marker">
+                    <div class="marker-number">{{ block.index }}</div>
+                </div>
+                
+                <div class="entry-card">
+                    <div class="entry-header">
+                        <div class="entry-info">
+                            <h3 class="entry-title">
+                                Ledger Entry #{{ block.index }}
+                                {% if block.property_id == 'GENESIS' %}
+                                <span class="badge badge-info">Genesis Block</span>
+                                {% endif %}
+                            </h3>
+                            <p class="entry-timestamp">
+                                <i class="fas fa-calendar-alt"></i>
+                                {{ block.timestamp }}
+                            </p>
+                        </div>
+                        {% if block.property_id != 'GENESIS' %}
+                        <a href="/ledger/property/{{ block.property_id }}" class="btn-view">
+                            <i class="fas fa-eye"></i>
+                            View Details
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    <div class="entry-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Property ID:</span>
+                            <span class="detail-value">{{ block.property_id }}</span>
+                        </div>
+                        {% if block.property_id != 'GENESIS' %}
+                        <div class="detail-row">
+                            <span class="detail-label">Owner Name:</span>
+                            <span class="detail-value">{{ block.owner_name }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Property Type:</span>
+                            <span class="detail-value">{{ block.property_type }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Action Type:</span>
+                            <span class="detail-value">
+                                <span class="badge badge-{{ 'success' if block.get('action') == 'CREATED' else 'primary' }}">
+                                    {{ block.get('action', 'CREATED') }}
+                                </span>
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="entry-hash">
+                        <div class="hash-row">
+                            <i class="fas fa-link"></i>
+                            <span class="hash-label">Previous Integrity Code:</span>
+                            <code class="hash-value" title="{{ block.previous_hash }}">
+                                {{ block.previous_hash[:16] }}...{{ block.previous_hash[-16:] }}
+                            </code>
+                        </div>
+                        <div class="hash-row">
+                            <i class="fas fa-stamp"></i>
+                            <span class="hash-label">Current Integrity Code:</span>
+                            <code class="hash-value" title="{{ block.current_hash }}">
+                                {{ block.current_hash[:16] }}...{{ block.current_hash[-16:] }}
+                            </code>
+                            <span class="integrity-seal">
+                                <i class="fas fa-certificate"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Chain Depth Indicator -->
+        <div class="chain-depth">
+            <p>Chain Depth: <strong>{{ blocks|length }} Entries</strong></p>
+            <div class="depth-bar">
+                <div class="depth-fill" data-width="{{ (blocks|length / (blocks|length + 10) * 100)|int }}"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Set depth fill width from data attribute
+        document.addEventListener('DOMContentLoaded', function() {
+            const depthFill = document.querySelector('.depth-fill');
+            if (depthFill) {
+                depthFill.style.width = depthFill.dataset.width + '%';
+            }
+        });
+
+        function filterLedger() {
+            const propertyId = document.getElementById('propertyIdFilter').value.toLowerCase();
+            const actionType = document.getElementById('actionTypeFilter').value;
+            const entries = document.querySelectorAll('.ledger-entry');
+
+            entries.forEach(entry => {
+                const entryPropertyId = entry.dataset.propertyId.toLowerCase();
+                const entryAction = entry.dataset.action;
+
+                const matchesProperty = !propertyId || entryPropertyId.includes(propertyId);
+                const matchesAction = !actionType || entryAction === actionType;
+
+                entry.style.display = matchesProperty && matchesAction ? 'flex' : 'none';
+            });
+        }
+
+        function clearFilters() {
+            document.getElementById('propertyIdFilter').value = '';
+            document.getElementById('actionTypeFilter').value = '';
+            filterLedger();
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 1200) {
+                if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+
+        // Close sidebar when clicking menu items on mobile
+        document.addEventListener('DOMContentLoaded', function() {
+            const navItems = document.querySelectorAll('.nav-item, .logout-btn');
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    if (window.innerWidth <= 1200) {
+                        const sidebar = document.getElementById('sidebar');
+                        sidebar.classList.remove('active');
+                    }
+                });
+            });
+        });
+
+        // Animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const entries = document.querySelectorAll('.ledger-entry');
+            entries.forEach((entry, index) => {
+                entry.style.animationDelay = `${index * 0.05}s`;
+            });
+        });
+    </script>
+</body>
+</html>

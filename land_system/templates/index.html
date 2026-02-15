@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanpur Land Transparency & Verification System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="animated-bg">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header fade-in">
+        <div class="header-top">
+            <div class="emblem">
+                <i class="fas fa-landmark"></i>
+            </div>
+            <div class="header-content">
+                <h1 class="main-title">Kanpur Land Transparency & Verification System</h1>
+                <p class="subtitle">भूमि पारदर्शिता एवं सत्यापन प्रणाली</p>
+            </div>
+            <div class="header-actions">
+                <a href="/admin/login" class="admin-btn">
+                    <i class="fas fa-user-shield"></i> Admin Login
+                </a>
+            </div>
+        </div>
+        <div class="header-banner">
+            <div class="banner-item">
+                <i class="fas fa-shield-alt"></i>
+                <span>Blockchain Secured</span>
+            </div>
+            <div class="banner-item">
+                <i class="fas fa-check-circle"></i>
+                <span>Instant Verification</span>
+            </div>
+            <div class="banner-item">
+                <i class="fas fa-file-pdf"></i>
+                <span>Digital Reports</span>
+            </div>
+            <div class="banner-item">
+                <i class="fas fa-history"></i>
+                <span>Complete History</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Info Cards -->
+        <div class="info-cards slide-up">
+            <div class="info-card">
+                <div class="icon-box">
+                    <i class="fas fa-map-marked-alt"></i>
+                </div>
+                <h3>Property Verification</h3>
+                <p>Instant verification of land records with blockchain technology</p>
+            </div>
+            <div class="info-card">
+                <div class="icon-box">
+                    <i class="fas fa-history"></i>
+                </div>
+                <h3>Ownership History</h3>
+                <p>Complete chain of ownership from inception to present</p>
+            </div>
+            <div class="info-card">
+                <div class="icon-box">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <h3>Dispute Status</h3>
+                <p>Check for any legal disputes or pending approvals</p>
+            </div>
+            <div class="info-card">
+                <div class="icon-box">
+                    <i class="fas fa-download"></i>
+                </div>
+                <h3>Download Reports</h3>
+                <p>Get official PDF reports with QR code verification</p>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section slide-up-delay">
+            <div class="search-card">
+                <h2 class="section-title">
+                    <i class="fas fa-search"></i>
+                    Verify Your Property
+                </h2>
+                <p class="section-description">Enter any of the following property identifiers to verify land records</p>
+
+                <div class="search-form">
+                    <div class="search-type-selector">
+                        <button class="search-type-btn active" data-type="gata">
+                            <i class="fas fa-map-pin"></i>
+                            Gata Number
+                        </button>
+                        <button class="search-type-btn" data-type="khasra">
+                            <i class="fas fa-bookmark"></i>
+                            Khasra Number
+                        </button>
+                        <button class="search-type-btn" data-type="khata">
+                            <i class="fas fa-book"></i>
+                            Khata Number
+                        </button>
+                        <button class="search-type-btn" data-type="khatauni">
+                            <i class="fas fa-scroll"></i>
+                            Khatauni Number
+                        </button>
+                        <button class="search-type-btn" data-type="registry">
+                            <i class="fas fa-file-contract"></i>
+                            Registry ID
+                        </button>
+                    </div>
+
+                    <div class="search-input-group">
+                        <input type="text" id="searchInput" class="search-input" placeholder="Enter Gata Number...">
+                        <button onclick="searchProperty()" class="search-btn">
+                            <i class="fas fa-search"></i>
+                            <span>Search & Verify</span>
+                        </button>
+                    </div>
+
+                    <div class="search-example">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Example: Try <strong id="exampleValue">112</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+            <div class="infinity-loader">
+                <svg viewBox="0 0 240 120" class="infinity-svg">
+                    <defs>
+                        <!-- Animated gradient for flowing effect -->
+                        <linearGradient id="fluidGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#7A1F1F;stop-opacity:1">
+                                <animate attributeName="offset" values="0;1;0" dur="2s" repeatCount="indefinite"/>
+                            </stop>
+                            <stop offset="50%" style="stop-color:#FF3333;stop-opacity:1">
+                                <animate attributeName="offset" values="0.5;1.5;0.5" dur="2s" repeatCount="indefinite"/>
+                            </stop>
+                            <stop offset="100%" style="stop-color:#7A1F1F;stop-opacity:1">
+                                <animate attributeName="offset" values="1;0;1" dur="2s" repeatCount="indefinite"/>
+                            </stop>
+                        </linearGradient>
+                        
+                        <!-- Glow filter -->
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    
+                    <!-- Background infinity path -->
+                    <path class="infinity-bg" 
+                          d="M 60,60 C 40,30 20,30 20,60 C 20,90 40,90 60,60 C 80,30 100,30 120,60 C 120,90 100,90 80,60" 
+                          fill="none" stroke="#E8D5D5" stroke-width="12" stroke-linecap="round"/>
+                    
+                    <!-- Animated infinity path with flowing gradient -->
+                    <path class="infinity-path" 
+                          d="M 60,60 C 40,30 20,30 20,60 C 20,90 40,90 60,60 C 80,30 100,30 120,60 C 120,90 100,90 80,60" 
+                          fill="none" stroke="url(#fluidGradient)" stroke-width="10" stroke-linecap="round" filter="url(#glow)"/>
+                    
+                    <!-- Flowing particles -->
+                    <circle class="particle particle-1" r="5" fill="#7A1F1F">
+                        <animateMotion dur="3s" repeatCount="indefinite">
+                            <mpath href="#infinityPath"/>
+                        </animateMotion>
+                    </circle>
+                    <circle class="particle particle-2" r="4" fill="#A52828">
+                        <animateMotion dur="3s" begin="0.6s" repeatCount="indefinite">
+                            <mpath href="#infinityPath"/>
+                        </animateMotion>
+                    </circle>
+                    <circle class="particle particle-3" r="5" fill="#D63030">
+                        <animateMotion dur="3s" begin="1.2s" repeatCount="indefinite">
+                            <mpath href="#infinityPath"/>
+                        </animateMotion>
+                    </circle>
+                    <circle class="particle particle-4" r="4" fill="#FF4444">
+                        <animateMotion dur="3s" begin="1.8s" repeatCount="indefinite">
+                            <mpath href="#infinityPath"/>
+                        </animateMotion>
+                    </circle>
+                    <circle class="particle particle-5" r="3" fill="#FF6666">
+                        <animateMotion dur="3s" begin="2.4s" repeatCount="indefinite">
+                            <mpath href="#infinityPath"/>
+                        </animateMotion>
+                    </circle>
+                    
+                    <!-- Hidden path for particle animation -->
+                    <path id="infinityPath" 
+                          d="M 60,60 C 40,30 20,30 20,60 C 20,90 40,90 60,60 C 80,30 100,30 120,60 C 120,90 100,90 80,60 Z" 
+                          fill="none" stroke="none"/>
+                </svg>
+            </div>
+            <p class="loading-text">
+                <span class="loading-dot">.</span>
+                <span class="loading-dot">.</span>
+                <span class="loading-dot">.</span>
+                Verifying property with blockchain
+                <span class="loading-dot">.</span>
+                <span class="loading-dot">.</span>
+                <span class="loading-dot">.</span>
+            </p>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" style="display: none;" class="results-section">
+            <!-- Status Banner -->
+            <div id="statusBanner" class="status-banner"></div>
+
+            <!-- Property Details -->
+            <div class="result-grid">
+                <div class="result-card">
+                    <h3 class="card-title">
+                        <i class="fas fa-building"></i>
+                        Property Details
+                    </h3>
+                    <div id="propertyDetails" class="details-grid"></div>
+                </div>
+
+                <div class="result-card">
+                    <h3 class="card-title">
+                        <i class="fas fa-link"></i>
+                        Blockchain Verification
+                    </h3>
+                    <div id="blockchainDetails" class="details-grid"></div>
+                </div>
+            </div>
+
+            <!-- Ownership History -->
+            <div class="result-card full-width">
+                <h3 class="card-title">
+                    <i class="fas fa-history"></i>
+                    Ownership History
+                </h3>
+                <div id="ownershipHistory" class="timeline"></div>
+            </div>
+
+            <!-- QR Code and Actions -->
+            <div class="action-grid">
+                <div class="qr-card">
+                    <h3>Verification QR Code</h3>
+                    <img id="qrCode" src="" alt="QR Code" class="qr-image">
+                </div>
+                <div class="action-buttons">
+                    <button onclick="downloadReport()" class="action-btn download-btn">
+                        <i class="fas fa-file-pdf"></i>
+                        Download PDF Report
+                    </button>
+                    <button onclick="printResults()" class="action-btn print-btn">
+                        <i class="fas fa-print"></i>
+                        Print Details
+                    </button>
+                    <button onclick="shareResults()" class="action-btn share-btn">
+                        <i class="fas fa-share-alt"></i>
+                        Share Results
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Kanpur Development Authority</h4>
+                <p>Government of Uttar Pradesh</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="#">About KDA</a>
+                <a href="#">Contact Us</a>
+                <a href="#">Help & FAQ</a>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Disclaimer</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Kanpur Development Authority. All rights reserved.</p>
+            <p>Powered by Blockchain Technology</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentSearchType = 'gata';
+        let currentPropertyId = null;
+
+        // Search type selector
+        document.querySelectorAll('.search-type-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.search-type-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentSearchType = this.dataset.type;
+                
+                // Update placeholder and example
+                const placeholders = {
+                    'gata': 'Enter Gata Number...',
+                    'khasra': 'Enter Khasra Number...',
+                    'khata': 'Enter Khata Number...',
+                    'khatauni': 'Enter Khatauni Number...',
+                    'registry': 'Enter Registry ID...'
+                };
+                
+                const examples = {
+                    'gata': '112',
+                    'khasra': '78',
+                    'khata': '12',
+                    'khatauni': '33',
+                    'registry': 'REG2023-001'
+                };
+                
+                document.getElementById('searchInput').placeholder = placeholders[currentSearchType];
+                document.getElementById('exampleValue').textContent = examples[currentSearchType];
+            });
+        });
+
+        // Enter key support
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchProperty();
+            }
+        });
+
+        async function searchProperty() {
+            const searchValue = document.getElementById('searchInput').value.trim();
+            
+            if (!searchValue) {
+                showError('Please enter a search value');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+
+            try {
+                const response = await fetch('/verify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        search_value: searchValue,
+                        search_type: currentSearchType
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayResults(data);
+                } else {
+                    showError(data.error || 'Property not found');
+                }
+            } catch (error) {
+                showError('An error occurred. Please try again.');
+            } finally {
+                document.getElementById('loadingSpinner').style.display = 'none';
+            }
+        }
+
+        function displayResults(data) {
+            currentPropertyId = data.property.id;
+            
+            // Show results section
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('resultsSection').classList.add('fade-in');
+
+            // Display status banner
+            const statusBanner = document.getElementById('statusBanner');
+            statusBanner.innerHTML = `
+                <div class="status-icon" style="background: ${data.status.color}">
+                    <i class="fas ${getStatusIcon(data.status.status)}"></i>
+                </div>
+                <div class="status-content">
+                    <h2>${data.status.label}</h2>
+                    <p>${data.status.message}</p>
+                </div>
+            `;
+            statusBanner.style.borderLeftColor = data.status.color;
+
+            // Display property details
+            const propertyDetails = document.getElementById('propertyDetails');
+            propertyDetails.innerHTML = `
+                <div class="detail-item"><span class="label">Property ID:</span><span class="value">${data.property.id}</span></div>
+                <div class="detail-item"><span class="label">Property Type:</span><span class="value">${data.property.property_type}</span></div>
+                <div class="detail-item"><span class="label">Gata Number:</span><span class="value">${data.property.gata_number}</span></div>
+                <div class="detail-item"><span class="label">Khasra Number:</span><span class="value">${data.property.khasra_number}</span></div>
+                <div class="detail-item"><span class="label">Khata Number:</span><span class="value">${data.property.khata_number}</span></div>
+                <div class="detail-item"><span class="label">Khatauni Number:</span><span class="value">${data.property.khatauni_number}</span></div>
+                <div class="detail-item"><span class="label">Owner Name:</span><span class="value">${data.property.owner_name}</span></div>
+                <div class="detail-item"><span class="label">Area:</span><span class="value">${data.property.area_sq_m} sq.m</span></div>
+                <div class="detail-item"><span class="label">Land Use:</span><span class="value">${data.property.land_use_type}</span></div>
+                <div class="detail-item"><span class="label">Registry ID:</span><span class="value">${data.property.registry_id}</span></div>
+                <div class="detail-item"><span class="label">Approval Status:</span><span class="value">${data.property.approval_status}</span></div>
+                <div class="detail-item"><span class="label">Construction:</span><span class="value">${data.property.construction_status}</span></div>
+                <div class="detail-item"><span class="label">Dispute Flag:</span><span class="value">${data.property.dispute_flag ? 'Yes' : 'No'}</span></div>
+            `;
+
+            // Display blockchain details
+            const blockchainDetails = document.getElementById('blockchainDetails');
+            blockchainDetails.innerHTML = `
+                <div class="detail-item"><span class="label">Status:</span><span class="value">${data.blockchain.status}</span></div>
+                <div class="detail-item"><span class="label">Verified:</span><span class="value">${data.blockchain.verified ? 'Yes' : 'No'}</span></div>
+                ${data.blockchain.block_index !== undefined ? `<div class="detail-item"><span class="label">Block Index:</span><span class="value">${data.blockchain.block_index}</span></div>` : ''}
+                ${data.blockchain.timestamp ? `<div class="detail-item"><span class="label">Timestamp:</span><span class="value">${data.blockchain.timestamp}</span></div>` : ''}
+                ${data.blockchain.transaction_id ? `<div class="detail-item"><span class="label">Transaction ID:</span><span class="value">${data.blockchain.transaction_id}</span></div>` : ''}
+                <div class="detail-item full-width"><span class="label">Message:</span><span class="value">${data.blockchain.message}</span></div>
+            `;
+
+            // Display ownership history
+            const ownershipHistory = document.getElementById('ownershipHistory');
+            if (data.ownership_history && data.ownership_history.length > 0) {
+                ownershipHistory.innerHTML = data.ownership_history.map(entry => `
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">${entry.date}</div>
+                            <div class="timeline-title">${entry.owner_name}</div>
+                            <div class="timeline-description">${entry.transaction_type} - ${entry.registry_id}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                ownershipHistory.innerHTML = '<p class="no-data">No ownership history available</p>';
+            }
+
+            // Display QR code
+            document.getElementById('qrCode').src = data.qr_code;
+
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function getStatusIcon(status) {
+            const icons = {
+                'VERIFIED': 'fa-check-circle',
+                'PENDING': 'fa-clock',
+                'DISPUTED': 'fa-exclamation-triangle',
+                'CRITICAL': 'fa-exclamation-circle'
+            };
+            return icons[status] || 'fa-question-circle';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            errorDiv.classList.add('shake');
+            setTimeout(() => errorDiv.classList.remove('shake'), 500);
+        }
+
+        function downloadReport() {
+            if (currentPropertyId) {
+                window.location.href = `/download_report/${currentPropertyId}`;
+            }
+        }
+
+        function printResults() {
+            window.print();
+        }
+
+        function shareResults() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Land Verification Report',
+                    text: `Property ${currentPropertyId} verification completed`,
+                    url: window.location.href
+                });
+            } else {
+                alert('Sharing not supported on this device');
+            }
+        }
+
+        // Animations on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.slide-up, .slide-up-delay').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

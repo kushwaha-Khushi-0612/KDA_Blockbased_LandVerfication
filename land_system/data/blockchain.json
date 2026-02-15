@@ -1,0 +1,28 @@
+[
+  {
+    "index": 0,
+    "timestamp": "2026-02-15 13:14:49",
+    "property_id": "GENESIS",
+    "data_hash": "0",
+    "previous_hash": "0",
+    "current_hash": "16ba69fec5deaf58d81f11667b82ad2efad45ae8e1f28f9b5b0334c15b12921c"
+  },
+  {
+    "index": 1,
+    "timestamp": "2026-02-15 13:18:54",
+    "property_id": "P001",
+    "action": "CREATED",
+    "data_hash": "07111d58d5d73c36256b77413468f92ee18e3c53d0c63f5a45a0c387dba2c2e7",
+    "previous_hash": "16ba69fec5deaf58d81f11667b82ad2efad45ae8e1f28f9b5b0334c15b12921c",
+    "current_hash": "92200476112aed61717b05806ea133005ef7e195949e04f67f9d50300755284e"
+  },
+  {
+    "index": 2,
+    "timestamp": "2026-02-15 13:56:50",
+    "property_id": "P002",
+    "action": "CREATED",
+    "data_hash": "a12317897a9b0d8f9550cc5167c19a1bcad1d6150f44d4d0e8654b0c5974cfcd",
+    "previous_hash": "92200476112aed61717b05806ea133005ef7e195949e04f67f9d50300755284e",
+    "current_hash": "5d474f37d345c2de8543752087db6843c5488a843e93e0ef3e6b0bf10a884442"
+  }
+]

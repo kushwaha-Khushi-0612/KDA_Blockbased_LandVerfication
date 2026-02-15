@@ -1,0 +1,93 @@
+[
+  {
+    "timestamp": "2026-02-15 13:18:55",
+    "officer_id": "SYSTEM",
+    "action": "Property Verified",
+    "property_id": "P001",
+    "details": "Searched by gata: 112"
+  },
+  {
+    "timestamp": "2026-02-15 13:19:50",
+    "officer_id": "SYSTEM",
+    "action": "Report Generated",
+    "property_id": "P001",
+    "details": ""
+  },
+  {
+    "timestamp": "2026-02-15 13:21:15",
+    "officer_id": "admin",
+    "action": "Blockchain Validated",
+    "property_id": "SYSTEM",
+    "details": "Chain validity: True"
+  },
+  {
+    "timestamp": "2026-02-15 13:21:22",
+    "officer_id": "admin",
+    "action": "Blockchain Validated",
+    "property_id": "SYSTEM",
+    "details": "Chain validity: True"
+  },
+  {
+    "timestamp": "2026-02-15 13:36:22",
+    "officer_id": "SYSTEM",
+    "action": "Property Verified",
+    "property_id": "P001",
+    "details": "Searched by gata: 112"
+  },
+  {
+    "timestamp": "2026-02-15 13:46:58",
+    "officer_id": "SYSTEM",
+    "action": "Property Verified",
+    "property_id": "P001",
+    "details": "Searched by gata: 112"
+  },
+  {
+    "timestamp": "2026-02-15 13:48:18",
+    "officer_id": "SYSTEM",
+    "action": "Property Verified",
+    "property_id": "P001",
+    "details": "Searched by khatauni: 33"
+  },
+  {
+    "timestamp": "2026-02-15 13:54:19",
+    "officer_id": "SYSTEM",
+    "action": "Property Verified",
+    "property_id": "P001",
+    "details": "Searched by khata: 12"
+  },
+  {
+    "timestamp": "2026-02-15 13:56:50",
+    "officer_id": "SYSTEM",
+    "action": "Property Verified",
+    "property_id": "P002",
+    "details": "Searched by gata: 87"
+  },
+  {
+    "timestamp": "2026-02-15 14:11:17",
+    "officer_id": "SYSTEM",
+    "action": "Property Verified",
+    "property_id": "P001",
+    "details": "Searched by gata: 112"
+  },
+  {
+    "timestamp": "2026-02-15 14:11:41",
+    "officer_id": "SYSTEM",
+    "action": "Property Verified",
+    "property_id": "P001",
+    "details": "Searched by gata: 112"
+  },
+  {
+    "timestamp": "2026-02-15 14:12:28",
+    "officer_id": "admin",
+    "action": "Blockchain Validated",
+    "property_id": "SYSTEM",
+    "details": "Chain validity: True"
+  },
+  {
+    "timestamp": "2026-02-15 14:12:42",
+    "officer_id": "SYSTEM",
+    "action": "Property Verified",
+    "property_id": "P001",
+    "details": "Searched by khatauni: 33"
+  }
+]

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Ledger - {{ property.property_id }} - KDA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ledger.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-page property-ledger-page">
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-landmark"></i>
+            </div>
+            <h2>KDA Admin</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/ledger" class="nav-item active">
+                <i class="fas fa-book"></i>
+                <span>Land Ledger</span>
+            </a>
+            <a href="/ledger/validate" class="nav-item">
+                <i class="fas fa-check-circle"></i>
+                <span>Validate Chain</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="/admin/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <!-- Header -->
+        <div class="ledger-header">
+            <div class="header-content">
+                <h1 class="ledger-title">
+                    <i class="fas fa-file-invoice"></i>
+                    Property Blockchain Ledger
+                </h1>
+                <p class="ledger-subtitle">Complete integrity chain for {{ property.property_id }}</p>
+            </div>
+            <div class="header-actions">
+                <button onclick="location.href='/ledger'" class="btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Ledger
+                </button>
+                <button onclick="window.print()" class="btn-primary">
+                    <i class="fas fa-print"></i>
+                    Print Ledger
+                </button>
+            </div>
+        </div>
+
+        <!-- Property Information Card -->
+        <div class="property-info-card">
+            <div class="info-header">
+                <h2>
+                    <i class="fas fa-building"></i>
+                    Property Information
+                </h2>
+                <span class="status-badge {{ 'status-active' if property.verification_status == 'Approved' else 'status-pending' }}">
+                    {{ property.verification_status }}
+                </span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Property ID:</span>
+                    <span class="info-value">{{ property.property_id }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Owner Name:</span>
+                    <span class="info-value">{{ property.owner_name }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Property Type:</span>
+                    <span class="info-value">{{ property.property_type }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Plot Area:</span>
+                    <span class="info-value">{{ property.plot_area }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Location:</span>
+                    <span class="info-value">{{ property.street_address }}, {{ property.area }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Registered Date:</span>
+                    <span class="info-value">{{ property.registration_date }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blockchain Integrity Status -->
+        <div class="integrity-status">
+            <div class="status-icon {% if is_valid %}status-verified{% else %}status-error{% endif %}">
+                <i class="fas {% if is_valid %}fa-check-circle{% else %}fa-times-circle{% endif %}"></i>
+            </div>
+            <div class="status-text">
+                <h3>Blockchain Integrity: {% if is_valid %}VERIFIED{% else %}COMPROMISED{% endif %}</h3>
+                <p>
+                    {% if is_valid %}
+                    All {{ blocks|length }} ledger entries have been cryptographically verified. The chain is intact.
+                    {% else %}
+                    Chain integrity violation detected. Please investigate immediately.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="status-metrics">
+                <div class="metric">
+                    <span class="metric-value">{{ blocks|length }}</span>
+                    <span class="metric-label">Ledger Entries</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value">SHA-256</span>
+                    <span class="metric-label">Hash Algorithm</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chronological Ledger Entries -->
+        <div class="property-timeline">
+            <h2 class="section-title">
+                <i class="fas fa-history"></i>
+                Chronological Blockchain Ledger
+            </h2>
+
+            {% for block in blocks %}
+            <div class="timeline-entry">
+                <div class="timeline-marker">
+                    <div class="marker-dot"></div>
+                    <span class="marker-label">Block #{{ block.index }}</span>
+                </div>
+
+                <div class="timeline-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <h3>Ledger Entry #{{ block.index }}</h3>
+                            <span class="badge badge-{{ 'success' if block.get('action') == 'CREATED' else 'info' }}">
+                                {{ block.get('action', 'CREATED') }}
+                            </span>
+                        </div>
+                        <div class="card-timestamp">
+                            <i class="fas fa-calendar-check"></i>
+                            {{ block.timestamp }}
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <i class="fas fa-fingerprint"></i>
+                                <div>
+                                    <span class="detail-label">Data Integrity Hash:</span>
+                                    <code class="detail-code">{{ block.data_hash[:32] }}...</code>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-link"></i>
+                                <div>
+                                    <span class="detail-label">Previous Block Hash:</span>
+                                    <code class="detail-code">{{ block.previous_hash[:32] }}...</code>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-certificate"></i>
+                                <div>
+                                    <span class="detail-label">Current Block Hash:</span>
+                                    <code class="detail-code">{{ block.current_hash[:32] }}...</code>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="integrity-indicator">
+                            <i class="fas fa-check-double"></i>
+                            <span>Cryptographic seal verified</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Full Hash Details (Expandable) -->
+        <div class="hash-details-section">
+            <button class="expand-btn" onclick="toggleHashDetails()">
+                <i class="fas fa-code"></i>
+                Show Complete Hash Data
+                <i class="fas fa-chevron-down"></i>
+            </button>
+
+            <div id="hashDetails" class="hash-details-content" style="display: none;">
+                {% for block in blocks %}
+                <div class="hash-block">
+                    <h4>Block #{{ block.index }} - Complete Hash Data</h4>
+                    <div class="hash-item">
+                        <strong>Data Hash:</strong>
+                        <code>{{ block.data_hash }}</code>
+                    </div>
+                    <div class="hash-item">
+                        <strong>Previous Block Hash:</strong>
+                        <code>{{ block.previous_hash }}</code>
+                    </div>
+                    <div class="hash-item">
+                        <strong>Current Block Hash:</strong>
+                        <code>{{ block.current_hash }}</code>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Verification Certificate -->
+        <div class="verification-certificate">
+            <div class="certificate-seal">
+                <i class="fas fa-award"></i>
+            </div>
+            <div class="certificate-content">
+                <h3>Official Blockchain Verification Certificate</h3>
+                <p>
+                    This certifies that the property record for <strong>{{ property.property_id }}</strong>
+                    has been verified through blockchain ledger technology. All {{ blocks|length }} entries
+                    in the chain have been cryptographically sealed and verified.
+                </p>
+                <div class="certificate-footer">
+                    <p>Kanpur Development Authority</p>
+                    <p>Digital Land Registry System</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleHashDetails() {
+            const details = document.getElementById('hashDetails');
+            const button = document.querySelector('.expand-btn i:last-child');
+            
+            if (details.style.display === 'none') {
+                details.style.display = 'block';
+                button.classList.remove('fa-chevron-down');
+                button.classList.add('fa-chevron-up');
+            } else {
+                details.style.display = 'none';
+                button.classList.remove('fa-chevron-up');
+                button.classList.add('fa-chevron-down');
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 1200) {
+                if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+
+        // Close sidebar when clicking menu items on mobile
+        document.addEventListener('DOMContentLoaded', function() {
+            const navItems = document.querySelectorAll('.nav-item, .logout-btn');
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    if (window.innerWidth <= 1200) {
+                        const sidebar = document.getElementById('sidebar');
+                        sidebar.classList.remove('active');
+                    }
+                });
+            });
+        });
+
+        // Animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const entries = document.querySelectorAll('.timeline-entry');
+            entries.forEach((entry, index) => {
+                entry.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

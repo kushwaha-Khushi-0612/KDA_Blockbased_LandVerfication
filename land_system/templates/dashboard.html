@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - KDA Land System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-page">
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-landmark"></i>
+            </div>
+            <h2>KDA Admin</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#overview" class="nav-item active" onclick="showTab('overview')">
+                <i class="fas fa-chart-line"></i>
+                <span>Overview</span>
+            </a>
+            <a href="#properties" class="nav-item" onclick="showTab('properties')">
+                <i class="fas fa-building"></i>
+                <span>Properties</span>
+            </a>
+            <a href="#blockchain" class="nav-item" onclick="showTab('blockchain')">
+                <i class="fas fa-link"></i>
+                <span>Blockchain</span>
+            </a>
+            <a href="#audit" class="nav-item" onclick="showTab('audit')">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Audit Logs</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="/admin/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-main">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <h1 class="page-title">
+                <i class="fas fa-tachometer-alt"></i>
+                Dashboard
+            </h1>
+            <div class="top-bar-actions">
+                <button onclick="location.href='/'" class="btn-secondary">
+                    <i class="fas fa-home"></i>
+                    View Public Site
+                </button>
+                <button onclick="validateBlockchain()" class="btn-primary">
+                    <i class="fas fa-check-circle"></i>
+                    Validate Chain
+                </button>
+            </div>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content active">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card stat-primary">
+                    <div class="stat-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.total_properties }}</h3>
+                        <p>Total Properties</p>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-success">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.verified_properties }}</h3>
+                        <p>Verified</p>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-danger">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.disputed_properties }}</h3>
+                        <p>Disputed</p>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-warning">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.pending_properties }}</h3>
+                        <p>Pending</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts and Info -->
+            <div class="dashboard-grid">
+                <!-- Property Types Chart -->
+                <div class="dashboard-card">
+                    <h3 class="card-title">
+                        <i class="fas fa-chart-pie"></i>
+                        Property Distribution
+                    </h3>
+                    <div class="chart-container">
+                        {% for ptype, count in stats.property_types.items() %}
+                        <div class="chart-bar">
+                            <div class="bar-label">{{ ptype }}</div>
+                            <div class="bar-wrapper">
+                                <div class="bar-fill" data-width="{{ (count / stats.total_properties * 100)|int }}">
+                                    <span>{{ count }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Blockchain Status -->
+                <div class="dashboard-card">
+                    <h3 class="card-title">
+                        <i class="fas fa-link"></i>
+                        Blockchain Status
+                    </h3>
+                    <div class="blockchain-status">
+                        <div class="status-item">
+                            <i class="fas fa-cubes"></i>
+                            <div>
+                                <strong>{{ stats.blockchain_stats.total_blocks }}</strong>
+                                <span>Total Blocks</span>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <i class="fas fa-building"></i>
+                            <div>
+                                <strong>{{ stats.blockchain_stats.unique_properties }}</strong>
+                                <span>Unique Properties</span>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <i class="fas {{ 'fa-check-circle' if stats.chain_valid else 'fa-times-circle' }}"></i>
+                            <div>
+                                <strong>{{ 'Valid' if stats.chain_valid else 'Invalid' }}</strong>
+                                <span>Chain Status</span>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <strong>{{ (stats.blockchain_stats.latest_timestamp or 'N/A')[:16] if stats.blockchain_stats.latest_timestamp else 'N/A' }}</strong>
+                                <span>Last Updated</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="dashboard-card full-width">
+                    <h3 class="card-title">
+                        <i class="fas fa-history"></i>
+                        Recent Activity
+                    </h3>
+                    <div class="activity-list">
+                        {% for log in stats.recent_logs %}
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-circle"></i>
+                            </div>
+                            <div class="activity-content">
+                                <strong>{{ log.action }}</strong>
+                                <span>Property {{ log.property_id }} by {{ log.officer_id }}</span>
+                            </div>
+                            <div class="activity-time">{{ log.timestamp }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Properties Tab -->
+        <div id="properties" class="tab-content">
+            <div class="tab-header">
+                <h2>Property Management</h2>
+                <button onclick="showAddPropertyModal()" class="btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Add New Property
+                </button>
+            </div>
+
+            <div class="table-card">
+                <div class="table-filters">
+                    <input type="text" id="propertySearch" placeholder="Search properties..." oninput="filterProperties()">
+                    <select id="propertyTypeFilter" onchange="filterProperties()">
+                        <option value="">All Types</option>
+                        <option value="Residential">Residential</option>
+                        <option value="Commercial">Commercial</option>
+                        <option value="Industrial">Industrial</option>
+                        <option value="Agricultural">Agricultural</option>
+                        <option value="Mixed Use">Mixed Use</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Property ID</th>
+                                <th>Type</th>
+                                <th>Owner</th>
+                                <th>Area (sq.m)</th>
+                                <th>Registry ID</th>
+                                <th>Status</th>
+                                <th>Dispute</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="propertiesTableBody">
+                            {% for property in properties %}
+                            <tr data-type="{{ property.property_type }}">
+                                <td><strong>{{ property.id }}</strong></td>
+                                <td>{{ property.property_type }}</td>
+                                <td>{{ property.owner_name }}</td>
+                                <td>{{ property.area_sq_m }}</td>
+                                <td>{{ property.registry_id }}</td>
+                                <td>
+                                    <span class="badge badge-{{ 'success' if property.approval_status == 'Approved' else 'warning' }}">
+                                        {{ property.approval_status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-{{ 'danger' if property.dispute_flag else 'success' }}">
+                                        {{ 'Yes' if property.dispute_flag else 'No' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button data-property-id="{{ property.id }}" class="btn-icon btn-edit" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button data-property-id="{{ property.id }}" class="btn-icon btn-transfer" title="Transfer">
+                                        <i class="fas fa-exchange-alt"></i>
+                                    </button>
+                                    <button data-property-id="{{ property.id }}" data-dispute-flag="{{ property.dispute_flag|lower }}" class="btn-icon btn-dispute" title="Flag Dispute">
+                                        <i class="fas fa-flag"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blockchain Tab -->
+        <div id="blockchain" class="tab-content">
+            <div class="tab-header">
+                <h2>Blockchain Management</h2>
+                <div class="header-actions">
+                    <button onclick="location.href='/ledger'" class="btn-secondary">
+                        <i class="fas fa-book"></i>
+                        Open Land Ledger
+                    </button>
+                    <button onclick="validateBlockchain()" class="btn-primary">
+                        <i class="fas fa-check-circle"></i>
+                        Validate Chain
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="blockchain-quick-stats">
+                <div class="quick-stat">
+                    <i class="fas fa-cubes"></i>
+                    <div>
+                        <h4>{{ stats.blockchain_stats.total_blocks }}</h4>
+                        <p>Total Blocks</p>
+                    </div>
+                </div>
+                <div class="quick-stat">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <h4>{{ 'VERIFIED' if stats.chain_valid else 'ERROR' }}</h4>
+                        <p>Chain Status</p>
+                    </div>
+                </div>
+                <div class="quick-stat">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <h4>{{ stats.blockchain_stats.latest_block_time }}</h4>
+                        <p>Latest Block</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ledger Register Link -->
+            <div class="ledger-register-card">
+                <div class="register-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <div class="register-content">
+                    <h3>Digital Land Ledger Register</h3>
+                    <p>Access the complete blockchain ledger with chronological entries, property verification history, and cryptographic integrity certificates.</p>
+                    <div class="register-features">
+                        <span><i class="fas fa-check"></i> Chronological Ledger Timeline</span>
+                        <span><i class="fas fa-check"></i> Hash Integrity Verification</span>
+                        <span><i class="fas fa-check"></i> Property-Specific Chains</span>
+                        <span><i class="fas fa-check"></i> Official Certificates</span>
+                    </div>
+                </div>
+                <a href="/ledger" class="register-btn">
+                    <i class="fas fa-arrow-right"></i>
+                    Open Ledger Register
+                </a>
+            </div>
+
+            <div id="blockchainInfo" class="blockchain-info"></div>
+        </div>
+
+        <!-- Audit Tab -->
+        <div id="audit" class="tab-content">
+            <div class="tab-header">
+                <h2>Audit Logs</h2>
+                <button onclick="exportAuditLogs()" class="btn-secondary">
+                    <i class="fas fa-download"></i>
+                    Export Logs
+                </button>
+            </div>
+
+            <div class="table-card">
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Officer ID</th>
+                                <th>Action</th>
+                                <th>Property ID</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in stats.recent_logs %}
+                            <tr>
+                                <td>{{ log.timestamp }}</td>
+                                <td>{{ log.officer_id }}</td>
+                                <td><strong>{{ log.action }}</strong></td>
+                                <td>{{ log.property_id }}</td>
+                                <td>{{ log.details }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Property Modal -->
+    <div id="addPropertyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Property</h2>
+                <button class="modal-close" onclick="closeModal('addPropertyModal')">&times;</button>
+            </div>
+            <form id="addPropertyForm" class="modal-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Property Type</label>
+                        <select name="property_type" required>
+                            <option value="Residential">Residential</option>
+                            <option value="Commercial">Commercial</option>
+                            <option value="Industrial">Industrial</option>
+                            <option value="Agricultural">Agricultural</option>
+                            <option value="Mixed Use">Mixed Use</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Owner Name</label>
+                        <input type="text" name="owner_name" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Gata Number</label>
+                        <input type="text" name="gata_number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Khasra Number</label>
+                        <input type="text" name="khasra_number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Khata Number</label>
+                        <input type="text" name="khata_number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Khatauni Number</label>
+                        <input type="text" name="khatauni_number" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Area (sq.m)</label>
+                        <input type="number" name="area_sq_m" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Land Use Type</label>
+                        <input type="text" name="land_use_type" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Registry ID</label>
+                        <input type="text" name="registry_id" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Construction Status</label>
+                        <select name="construction_status">
+                            <option value="Not Started">Not Started</option>
+                            <option value="Under Construction">Under Construction</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Not Applicable">Not Applicable</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Approval Status</label>
+                        <select name="approval_status">
+                            <option value="Pending">Pending</option>
+                            <option value="Approved">Approved</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="closeModal('addPropertyModal')" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Property</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Transfer Ownership Modal -->
+    <div id="transferModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Transfer Ownership</h2>
+                <button class="modal-close" onclick="closeModal('transferModal')">&times;</button>
+            </div>
+            <form id="transferForm" class="modal-form">
+                <input type="hidden" id="transferPropertyId" name="property_id">
+                <div class="form-group">
+                    <label>New Owner Name</label>
+                    <input type="text" name="new_owner" required>
+                </div>
+                <div class="form-group">
+                    <label>Transaction Type</label>
+                    <select name="transaction_type">
+                        <option value="Sale">Sale</option>
+                        <option value="Gift">Gift</option>
+                        <option value="Inheritance">Inheritance</option>
+                        <option value="Transfer">Transfer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>New Registry ID</label>
+                    <input type="text" name="registry_id" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="closeModal('transferModal')" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Transfer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Initialize bar chart widths on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.bar-fill').forEach(bar => {
+                const width = bar.dataset.width;
+                if (width) {
+                    bar.style.width = width + '%';
+                }
+            });
+
+            // Add event listeners for action buttons
+            document.querySelectorAll('.btn-edit').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    editProperty(this.dataset.propertyId);
+                });
+            });
+
+            document.querySelectorAll('.btn-transfer').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    transferOwnership(this.dataset.propertyId);
+                });
+            });
+
+            document.querySelectorAll('.btn-dispute').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const propertyId = this.dataset.propertyId;
+                    const currentFlag = this.dataset.disputeFlag === 'true';
+                    toggleDispute(propertyId, !currentFlag);
+                });
+            });
+        });
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active from nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.closest('.nav-item').classList.add('active');
+        }
+
+        function filterProperties() {
+            const searchTerm = document.getElementById('propertySearch').value.toLowerCase();
+            const typeFilter = document.getElementById('propertyTypeFilter').value;
+            const rows = document.querySelectorAll('#propertiesTableBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const type = row.dataset.type;
+                const matchesSearch = text.includes(searchTerm);
+                const matchesType = !typeFilter || type === typeFilter;
+                
+                row.style.display = matchesSearch && matchesType ? '' : 'none';
+            });
+        }
+
+        function showAddPropertyModal() {
+            document.getElementById('addPropertyModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function transferOwnership(propertyId) {
+            document.getElementById('transferPropertyId').value = propertyId;
+            document.getElementById('transferModal').classList.add('active');
+        }
+
+        async function toggleDispute(propertyId, flagStatus) {
+            if (!confirm(`Are you sure you want to ${flagStatus ? 'flag' : 'unflag'} this property as disputed?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/admin/flag_dispute', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        property_id: propertyId,
+                        dispute_flag: flagStatus
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    alert('Property dispute status updated');
+                    location.reload();
+                }
+            } catch (error) {
+                alert('Error updating dispute status');
+            }
+        }
+
+        async function validateBlockchain() {
+            try {
+                const response = await fetch('/admin/validate_chain');
+                const data = await response.json();
+                
+                if (data.valid) {
+                    alert(`✅ Blockchain is valid!\n\nTotal Blocks: ${data.total_blocks}`);
+                } else {
+                    alert(`❌ Blockchain validation failed!\n\nIssues found: ${data.issues.length}`);
+                }
+            } catch (error) {
+                alert('Error validating blockchain');
+            }
+        }
+
+        // Form submissions
+        document.getElementById('addPropertyForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch('/admin/add_property', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Property added successfully!');
+                    location.reload();
+                }
+            } catch (error) {
+                alert('Error adding property');
+            }
+        });
+
+        document.getElementById('transferForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch('/admin/transfer_ownership', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Ownership transferred successfully!');
+                    location.reload();
+                }
+            } catch (error) {
+                alert('Error transferring ownership');
+            }
+        });
+
+        function editProperty(propertyId) {
+            alert('Edit functionality - Property: ' + propertyId);
+        }
+
+        function exportAuditLogs() {
+            alert('Exporting audit logs...');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 1200) {
+                if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+
+        // Close sidebar when clicking menu items on mobile
+        document.addEventListener('DOMContentLoaded', function() {
+            const navItems = document.querySelectorAll('.nav-item, .logout-btn');
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    if (window.innerWidth <= 1200) {
+                        const sidebar = document.getElementById('sidebar');
+                        sidebar.classList.remove('active');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

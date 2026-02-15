@@ -1,0 +1,149 @@
+[
+  {
+    "property_id": "P001",
+    "owner_name": "Ramesh Verma",
+    "transaction_type": "Purchase",
+    "date": "2023-01-15",
+    "registry_id": "REG2023-001"
+  },
+  {
+    "property_id": "P001",
+    "owner_name": "Mohan Lal",
+    "transaction_type": "Purchase",
+    "date": "2015-06-20",
+    "registry_id": "REG2015-089"
+  },
+  {
+    "property_id": "P002",
+    "owner_name": "Suresh Kumar",
+    "transaction_type": "Inheritance",
+    "date": "2023-03-10",
+    "registry_id": "REG2023-002"
+  },
+  {
+    "property_id": "P003",
+    "owner_name": "Kanpur Industries Ltd",
+    "transaction_type": "Purchase",
+    "date": "2022-08-22",
+    "registry_id": "REG2022-045"
+  },
+  {
+    "property_id": "P004",
+    "owner_name": "Rekha Enterprises",
+    "transaction_type": "Purchase",
+    "date": "2024-02-05",
+    "registry_id": "REG2024-012"
+  },
+  {
+    "property_id": "P005",
+    "owner_name": "Priya Sharma",
+    "transaction_type": "Purchase",
+    "date": "2024-04-12",
+    "registry_id": "REG2024-033"
+  },
+  {
+    "property_id": "P006",
+    "owner_name": "Steel Works Pvt Ltd",
+    "transaction_type": "Purchase",
+    "date": "2021-11-18",
+    "registry_id": "REG2021-078"
+  },
+  {
+    "property_id": "P007",
+    "owner_name": "Vacant",
+    "transaction_type": "New Allotment",
+    "date": "2025-06-30",
+    "registry_id": "REG2025-089"
+  },
+  {
+    "property_id": "P008",
+    "owner_name": "Mahesh Singh",
+    "transaction_type": "Inheritance",
+    "date": "2020-12-25",
+    "registry_id": "REG2020-156"
+  },
+  {
+    "property_id": "P009",
+    "owner_name": "Manufacturing Hub Ltd",
+    "transaction_type": "Purchase",
+    "date": "2022-09-14",
+    "registry_id": "REG2022-234"
+  },
+  {
+    "property_id": "P010",
+    "owner_name": "Amit Gupta",
+    "transaction_type": "Purchase",
+    "date": "2024-05-22",
+    "registry_id": "REG2024-089"
+  },
+  {
+    "property_id": "P011",
+    "owner_name": "Sanjay Mishra",
+    "transaction_type": "Purchase",
+    "date": "2023-07-08",
+    "registry_id": "REG2023-145"
+  },
+  {
+    "property_id": "P012",
+    "owner_name": "Kanpur Development Authority",
+    "transaction_type": "Government Allotment",
+    "date": "2025-01-20",
+    "registry_id": "REG2025-012"
+  },
+  {
+    "property_id": "P013",
+    "owner_name": "Disputed Owner",
+    "transaction_type": "Purchase (Disputed)",
+    "date": "2019-10-15",
+    "registry_id": "REG2019-078"
+  },
+  {
+    "property_id": "P014",
+    "owner_name": "Business Plaza Corp",
+    "transaction_type": "Purchase",
+    "date": "2024-08-11",
+    "registry_id": "REG2024-167"
+  },
+  {
+    "property_id": "P015",
+    "owner_name": "Logistics Hub Pvt Ltd",
+    "transaction_type": "Purchase",
+    "date": "2023-10-30",
+    "registry_id": "REG2023-234"
+  },
+  {
+    "property_id": "P016",
+    "owner_name": "Mega Mall Corporation",
+    "transaction_type": "Purchase",
+    "date": "2022-12-05",
+    "registry_id": "REG2022-345"
+  },
+  {
+    "property_id": "P017",
+    "owner_name": "Rajesh Tiwari",
+    "transaction_type": "Inheritance",
+    "date": "2021-05-18",
+    "registry_id": "REG2021-456"
+  },
+  {
+    "property_id": "P018",
+    "owner_name": "Multi Purpose Developers",
+    "transaction_type": "Purchase",
+    "date": "2024-09-25",
+    "registry_id": "REG2024-234"
+  },
+  {
+    "property_id": "P019",
+    "owner_name": "Vacant",
+    "transaction_type": "New Allotment",
+    "date": "2025-11-12",
+    "registry_id": "REG2025-345"
+  },
+  {
+    "property_id": "P020",
+    "owner_name": "Neha Agarwal",
+    "transaction_type": "Purchase",
+    "date": "2025-12-08",
+    "registry_id": "REG2025-456"
+  }
+]
